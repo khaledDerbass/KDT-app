@@ -1,0 +1,21 @@
+name: kdt_driver
+description: KDT driver app
+publish_to: "none"
+version: 0.1.0+1
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  geolocator: ^13.0.1
+  maplibre_gl: 0.28.1
+  flutter_riverpod: ^2.5.1
+  google_fonts: ^6.2.1
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true
