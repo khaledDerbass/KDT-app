@@ -3,13 +3,20 @@ import '../core/constants.dart';
 import '../models/shared_trip.dart';
 import '../services/demo_booking_service.dart';
 import '../services/governorate_service.dart';
+
 class SharedRidesScreen extends StatefulWidget {
   final String title;
   final List<RideRoute> routes;
   final DemoBookingService service;
-  const SharedRidesScreen({super.key,required this.title,required this.routes,required this.service});
-  @override State<SharedRidesScreen> createState()=>_SharedRidesScreenState();
+  const SharedRidesScreen(
+      {super.key,
+      required this.title,
+      required this.routes,
+      required this.service});
+  @override
+  State<SharedRidesScreen> createState() => _SharedRidesScreenState();
 }
+
 class _SharedRidesScreenState extends State<SharedRidesScreen> {
   String? origin;
   String? destination;
@@ -19,75 +26,333 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
   @override
   void initState() {
     super.initState();
-    if (university) { origin = 'JUST'; } else { detectOrigin(); }
+    if (university) {
+      origin = 'JUST';
+    } else {
+      detectOrigin();
+    }
   }
+
   Future<void> detectOrigin() async {
-    setState(() { locating = true; locationError = null; origin = null; destination = null; });
+    setState(() {
+      locating = true;
+      locationError = null;
+      origin = null;
+      destination = null;
+    });
     try {
       final detected = await GovernorateService().detect();
       if (!mounted) return;
-      setState(() { origin = detected; locating = false; });
+      setState(() {
+        origin = detected;
+        locating = false;
+      });
     } catch (_) {
       if (!mounted) return;
-      setState(() { locating = false; locationError = 'Unable to detect your governorate. Allow location access and retry.'; });
+      setState(() {
+        locating = false;
+        locationError =
+            'Unable to detect your governorate. Allow location access and retry.';
+      });
     }
   }
+
   bool availableOnly = true;
   bool privateOnly = false;
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final from = origin;
-    final destinations = widget.routes.where((r) => r.from == from).map((r) => r.to).toSet().toList();
-    final matches = widget.routes.where((r) => r.from == from && r.to == destination).toList();
+    final destinations = widget.routes
+        .where((r) => r.from == from)
+        .map((r) => r.to)
+        .toSet()
+        .toList();
+    final matches = widget.routes
+        .where((r) => r.from == from && r.to == destination)
+        .toList();
     final selected = matches.isEmpty ? null : matches.first;
-    final trips = widget.service.trips.where((t) => t.route == selected && (!availableOnly || t.available > 0) && (!privateOnly || (t.available == 4 && t.route.privateFils != null))).toList();
-    return Scaffold(appBar:AppBar(title:Text(widget.title),backgroundColor:burgundy,foregroundColor:Colors.white),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:680),child:ListView(padding:const EdgeInsets.all(20),children:[
-    Text('Plan your journey', style: Theme.of(context).textTheme.headlineSmall),
-    const Text('Fixed fares per passenger. Only configured routes are shown.'),
-    const SizedBox(height:16),
-    if (locating) const LinearProgressIndicator(),
-    Card(child: ListTile(leading: Icon(university ? Icons.school : Icons.my_location, color: burgundy), title: Text(from ?? (locating ? 'Detecting location...' : 'Location unavailable')), subtitle: Text(university ? 'Departure campus' : 'Current governorate • automatic GPS'), trailing: university ? null : IconButton(onPressed: locating ? null : detectOrigin, icon: const Icon(Icons.refresh)))),
-    if (locationError != null) Text(locationError!),
-    const SizedBox(height: 16),
-    if (from != null && destinations.isEmpty) const Text('No configured routes from your governorate yet.'),
-    if (destinations.isNotEmpty) Text('Where would you like to go?', style: Theme.of(context).textTheme.titleLarge),
-    for (final route in widget.routes.where((r) => r.from == from))
-      Card(child: ListTile(selected: destination == route.to, leading: const Icon(Icons.location_on, color: burgundy), title: Text(route.to), subtitle: Text('From $from • ${money(route.seatFils)} per seat'), trailing: Icon(destination == route.to ? Icons.check_circle : Icons.chevron_right, color: burgundy), onTap: () => setState(() => destination = route.to))),
-    if(selected!=null) Card(child: ListTile(leading: const Icon(Icons.route,color:burgundy),title:Text(selected.label),subtitle:Text('${money(selected.seatFils)} per seat • ${selected.privateFils==null ? "Private fare not configured" : "Private: ${money(selected.privateFils!)}"}'))),
-    SwitchListTile(title:const Text('Available trips only'),value:availableOnly,onChanged:(v)=>setState(()=>availableOnly=v)),
-    SwitchListTile(title:const Text('Private car available only'),value:privateOnly,onChanged:(v)=>setState(()=>privateOnly=v)),
-    const Text('Example drivers and departure times — demo only'),
-    if(selected==null) const Padding(padding:EdgeInsets.all(16),child:Text('Choose a destination to see trips.')),
-    if(selected!=null && trips.isEmpty) const Padding(padding:EdgeInsets.all(16),child:Text('No matching trips. Try changing your filters.')),
-    for(final trip in trips) Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text('${trip.driver} • ${trip.departure}',style:Theme.of(context).textTheme.titleLarge),Text('${money(trip.route.seatFils)} / seat'),Text(trip.closed?'Departed':trip.exclusive?'Private reservation':'${trip.booked}/4 reserved • ${trip.available} available'),
-      Row(children:[for(int i=0;i<4;i++) Padding(padding:const EdgeInsets.all(4),child:Icon(Icons.event_seat,color:i<trip.booked?burgundy:Colors.green))]),
-      FilledButton(onPressed:trip.available==0?null:() async {await Navigator.push(context,MaterialPageRoute(builder:(_)=>SeatBookingScreen(trip:trip,service:widget.service)));if(mounted)setState((){});},child:const Text('View booking options')),
-    ]))),
-  ]))));
+    final trips = widget.service.trips
+        .where((t) =>
+            t.route == selected &&
+            (!availableOnly || t.available > 0) &&
+            (!privateOnly || t.canReservePrivate))
+        .toList();
+    return Scaffold(
+        appBar: AppBar(
+            title: Text(widget.title),
+            backgroundColor: burgundy,
+            foregroundColor: Colors.white),
+        body: Center(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(padding: const EdgeInsets.all(20), children: [
+                  Text('Plan your journey',
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const Text(
+                      'Fixed fares per passenger. Only configured routes are shown.'),
+                  const SizedBox(height: 16),
+                  if (locating) const LinearProgressIndicator(),
+                  Card(
+                      child: ListTile(
+                          leading: Icon(
+                              university ? Icons.school : Icons.my_location,
+                              color: burgundy),
+                          title: Text(from ??
+                              (locating
+                                  ? 'Detecting location...'
+                                  : 'Location unavailable')),
+                          subtitle: Text(university
+                              ? 'Departure campus'
+                              : 'Current governorate • automatic GPS'),
+                          trailing: university
+                              ? null
+                              : IconButton(
+                                  onPressed: locating ? null : detectOrigin,
+                                  icon: const Icon(Icons.refresh)))),
+                  if (locationError != null) Text(locationError!),
+                  const SizedBox(height: 16),
+                  if (from != null && destinations.isEmpty)
+                    const Text(
+                        'No configured routes from your governorate yet.'),
+                  if (destinations.isNotEmpty)
+                    Text('Where would you like to go?',
+                        style: Theme.of(context).textTheme.titleLarge),
+                  for (final route
+                      in widget.routes.where((r) => r.from == from))
+                    Card(
+                        child: ListTile(
+                            selected: destination == route.to,
+                            leading:
+                                const Icon(Icons.location_on, color: burgundy),
+                            title: Text(route.to),
+                            subtitle: Text(
+                                'From $from • ${money(route.seatFils)} per seat'),
+                            trailing: Icon(
+                                destination == route.to
+                                    ? Icons.check_circle
+                                    : Icons.chevron_right,
+                                color: burgundy),
+                            onTap: () =>
+                                setState(() => destination = route.to))),
+                  if (selected != null)
+                    Card(
+                        child: ListTile(
+                            leading: const Icon(Icons.route, color: burgundy),
+                            title: Text(selected.label),
+                            subtitle: Text(
+                                '${money(selected.seatFils)} per seat • ${selected.privateFils == null ? "Private: price pending confirmation" : "Private: ${money(selected.privateFils!)}"}'))),
+                  SwitchListTile(
+                      title: const Text('Available trips only'),
+                      value: availableOnly,
+                      onChanged: (v) => setState(() => availableOnly = v)),
+                  SwitchListTile(
+                      title: const Text('KDT Private — entire car'),
+                      subtitle: const Text(
+                          'Shared seats are unavailable in private mode'),
+                      value: privateOnly,
+                      onChanged: privateOnly
+                          ? null
+                          : (v) => setState(() => privateOnly = v)),
+                  if (privateOnly)
+                    TextButton(
+                        onPressed: () => setState(() => privateOnly = false),
+                        child: const Text(
+                            'Cancel private selection and start again')),
+                  const Text('Example drivers and departure times — demo only'),
+                  if (selected == null)
+                    const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Choose a destination to see trips.')),
+                  if (selected != null && trips.isEmpty)
+                    const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text(
+                            'No matching trips. Try changing your filters.')),
+                  for (final trip in trips)
+                    Card(
+                        child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text('${trip.driver} • ${trip.departure}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge),
+                                  Text('${money(trip.route.seatFils)} / seat'),
+                                  Text(trip.closed
+                                      ? 'Departed'
+                                      : trip.exclusive
+                                          ? 'Private reservation'
+                                          : '${trip.booked}/4 reserved • ${trip.available} available'),
+                                  Row(children: [
+                                    for (int i = 0; i < 4; i++)
+                                      Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: Icon(Icons.event_seat,
+                                              color: i < trip.booked
+                                                  ? burgundy
+                                                  : Colors.green))
+                                  ]),
+                                  FilledButton(
+                                      onPressed: trip.available == 0
+                                          ? null
+                                          : () async {
+                                              await Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          SeatBookingScreen(
+                                                              trip: trip,
+                                                              service: widget
+                                                                  .service,
+                                                              initialPrivate:
+                                                                  privateOnly,
+                                                              onPrivateSelected:
+                                                                  () {
+                                                                if (mounted) {
+                                                                  setState(() =>
+                                                                      privateOnly =
+                                                                          true);
+                                                                }
+                                                              })));
+                                              if (mounted) setState(() {});
+                                            },
+                                      child:
+                                          const Text('View booking options')),
+                                ]))),
+                ]))));
   }
 }
+
 class SeatBookingScreen extends StatefulWidget {
   final SharedTrip trip;
   final DemoBookingService service;
-  const SeatBookingScreen({super.key,required this.trip,required this.service});
-  @override State<SeatBookingScreen> createState()=>_SeatBookingScreenState();
+  final bool initialPrivate;
+  final VoidCallback? onPrivateSelected;
+  const SeatBookingScreen(
+      {super.key,
+      required this.trip,
+      required this.service,
+      this.initialPrivate = false,
+      this.onPrivateSelected});
+  @override
+  State<SeatBookingScreen> createState() => _SeatBookingScreenState();
 }
+
 class _SeatBookingScreenState extends State<SeatBookingScreen> {
-  bool private=false;
-  int seats=1;
-  @override Widget build(BuildContext context){
-    final trip=widget.trip;
-    final canPrivate=trip.booked==0 && trip.available==4 && trip.route.privateFils!=null;
-    final total=private?(trip.route.privateFils??0):trip.route.seatFils*seats;
-    return Scaffold(appBar:AppBar(title:Text(trip.route.label)),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:600),child:ListView(padding:const EdgeInsets.all(20),children:[
-      Text('${trip.booked}/4 reserved • ${trip.available} available',style:Theme.of(context).textTheme.titleLarge),
-      Card(child:ListTile(leading:Icon(private?Icons.circle_outlined:Icons.check_circle,color:burgundy),title:const Text('KDT Shared'),subtitle:Text('${money(trip.route.seatFils)} per passenger'),onTap:()=>setState(()=>private=false))),
-      Card(child:ListTile(enabled:canPrivate,leading:Icon(private?Icons.check_circle:Icons.circle_outlined,color:burgundy),title:const Text('KDT Private'),subtitle:Text(trip.route.privateFils==null?'Private price not configured':canPrivate?'${money(trip.route.privateFils!)} for entire car':'Unavailable — existing reservations'),onTap:canPrivate?()=>setState(()=>private=true):null)),
-      if(!private && trip.available>0) DropdownButtonFormField<int>(initialValue:seats,decoration:const InputDecoration(labelText:'Seats needed'),items:[for(int i=1;i<=trip.available;i++) DropdownMenuItem(value:i,child:Text('$i'))],onChanged:(v)=>setState(()=>seats=v??1)),
-      const SizedBox(height:16),Wrap(spacing:12,runSpacing:12,children:[for(int i=0;i<4;i++) Chip(avatar:Icon(Icons.event_seat,color:i<trip.booked?burgundy:private||i<trip.booked+seats?Colors.blue:Colors.green),label:Text(i<trip.booked?'Reserved':private||i<trip.booked+seats?'Selected':'Available'))]),
-      const SizedBox(height:16),Text('Total: ${money(total)}',style:Theme.of(context).textTheme.headlineSmall),const Text('Shared fares do not increase if the driver departs with empty seats.'),const SizedBox(height:16),
-      FilledButton(onPressed:trip.available==0?null:() {if(widget.service.reserve(trip,private?1:seats,private)){Navigator.pop(context); }else{ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Booking unavailable')));}},child:Text(private?'Reserve entire car (demo)':'Reserve seats (demo)')),
-      const Text('Demo only — bookings reset when you reload or sign out.'),
-    ]))));
+  late bool private;
+  @override
+  void initState() {
+    super.initState();
+    private = widget.initialPrivate;
+  }
+
+  int seats = 1;
+  @override
+  Widget build(BuildContext context) {
+    final trip = widget.trip;
+    final canPrivate = trip.canReservePrivate;
+    final int? total =
+        private ? trip.route.privateFils : trip.route.seatFils * seats;
+    return Scaffold(
+        appBar: AppBar(title: Text(trip.route.label)),
+        body: Center(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: ListView(padding: const EdgeInsets.all(20), children: [
+                  Text(
+                      '${trip.booked}/4 reserved • ${trip.available} available',
+                      style: Theme.of(context).textTheme.titleLarge),
+                  Card(
+                      child: ListTile(
+                          enabled: !private && trip.available > 0,
+                          leading: Icon(
+                              private
+                                  ? Icons.circle_outlined
+                                  : Icons.check_circle,
+                              color: burgundy),
+                          title: const Text('KDT Shared'),
+                          subtitle: Text(
+                              '${money(trip.route.seatFils)} per passenger'),
+                          onTap: private || trip.available == 0
+                              ? null
+                              : () => setState(() => private = false))),
+                  Card(
+                      child: ListTile(
+                          enabled: canPrivate,
+                          leading: Icon(
+                              private
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
+                              color: burgundy),
+                          title: const Text('KDT Private'),
+                          subtitle: Text(!canPrivate
+                              ? 'Unavailable — car not fully available'
+                              : trip.route.privateFils == null
+                                  ? 'Entire car • Price pending confirmation'
+                                  : '${money(trip.route.privateFils!)} for entire car'),
+                          onTap: canPrivate && !private
+                              ? () {
+                                  setState(() => private = true);
+                                  widget.onPrivateSelected?.call();
+                                }
+                              : null)),
+                  if (!private && trip.available > 0)
+                    DropdownButtonFormField<int>(
+                        initialValue: seats,
+                        decoration:
+                            const InputDecoration(labelText: 'Seats needed'),
+                        items: [
+                          for (int i = 1; i <= trip.available; i++)
+                            DropdownMenuItem(value: i, child: Text('$i'))
+                        ],
+                        onChanged: (v) => setState(() => seats = v ?? 1)),
+                  const SizedBox(height: 16),
+                  Wrap(spacing: 12, runSpacing: 12, children: [
+                    for (int i = 0; i < 4; i++)
+                      Chip(
+                          avatar: Icon(Icons.event_seat,
+                              color: i < trip.booked
+                                  ? burgundy
+                                  : private || i < trip.booked + seats
+                                      ? Colors.blue
+                                      : Colors.green),
+                          label: Text(i < trip.booked
+                              ? 'Reserved'
+                              : private || i < trip.booked + seats
+                                  ? 'Selected'
+                                  : 'Available'))
+                  ]),
+                  const SizedBox(height: 16),
+                  Text(
+                      total == null
+                          ? 'Total: Price pending confirmation'
+                          : 'Total: ${money(total)}',
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  Text(private
+                      ? 'Entire vehicle reserved exclusively for you.'
+                      : 'Shared fares do not increase if the driver departs with empty seats.'),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                      onPressed: (trip.available == 0 ||
+                              (private && !canPrivate))
+                          ? null
+                          : () {
+                              if (widget.service.reserve(
+                                  trip, private ? 1 : seats, private)) {
+                                Navigator.pop(context);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Booking unavailable')));
+                              }
+                            },
+                      child: Text(private
+                          ? 'Reserve entire car (demo)'
+                          : 'Reserve seats (demo)')),
+                  const Text(
+                      'Demo only — bookings reset when you reload or sign out.'),
+                ]))));
   }
 }
