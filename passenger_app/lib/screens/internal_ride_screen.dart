@@ -3,6 +3,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../core/constants.dart';
 import '../services/location_service.dart';
 import 'welcome_screen.dart';
+import 'trip_meter_screen.dart';
 import '../services/address_service.dart';
 import '../services/routing_service.dart';
 
@@ -20,6 +21,54 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
   final locationService = LocationService();
   MapLibreMapController? mapController;
   LatLng? pickup;
+  String? pickupLabel;
+  bool resolvingPickup = false, resolvingDestination = false;
+  int pickupLookup = 0, destinationLookup = 0;
+
+  Future<void> resolvePickup() async {
+    final point = pickup;
+    if (point == null) return;
+    final token = ++pickupLookup;
+    setState(() {
+      pickupLabel = null;
+      resolvingPickup = true;
+    });
+    try {
+      final label = await addressService.reverse(point);
+      if (mounted && token == pickupLookup) setState(() => pickupLabel = label);
+    } catch (_) {
+      // Keep exact coordinates usable when the address provider is unavailable.
+    } finally {
+      if (mounted && token == pickupLookup) {
+        setState(() => resolvingPickup = false);
+      }
+    }
+  }
+
+  Future<void> resolveDestination() async {
+    final selected = dropoff;
+    if (selected == null) return;
+    final token = ++destinationLookup;
+    setState(() => resolvingDestination = true);
+    try {
+      final label = await addressService.reverse(selected.point);
+      if (mounted &&
+          token == destinationLookup &&
+          identical(dropoff, selected)) {
+        setState(() {
+          dropoff = AddressResult(label, selected.point);
+          destination.text = label;
+        });
+      }
+    } catch (_) {
+      // The selected point remains valid even without a readable address.
+    } finally {
+      if (mounted && token == destinationLookup) {
+        setState(() => resolvingDestination = false);
+      }
+    }
+  }
+
   AddressResult? dropoff;
   bool searching = false;
   bool quoting = false;
@@ -162,6 +211,8 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
               ])));
       if (!mounted || selected == null) return;
       setState(() {
+        destinationLookup++;
+        resolvingDestination = false;
         dropoff = selected;
         destination.text = selected.label;
       });
@@ -190,6 +241,7 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
       if (!mounted) return;
       final point = LatLng(position.latitude, position.longitude);
       setState(() => pickup = point);
+      resolvePickup();
       if (dropoff == null) await centerPickup();
       await refreshRoute();
     } catch (error) {
@@ -250,11 +302,19 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                     child: const Text('Cancel')),
                 FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Save demo ride'))
+                    child: const Text('Open demo trip meter'))
               ],
             ));
-    if (mounted && confirmed == true) {
-      setState(() => rides.add('${end.label} • $price JOD'));
+    if (!mounted || confirmed != true) return;
+    final finalFare = await Navigator.push<double>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              TripMeterScreen(routeKm: quote.km, destination: end.label),
+        ));
+    if (mounted && finalFare != null) {
+      setState(() =>
+          rides.add('${end.label} • ${finalFare.toStringAsFixed(3)} JOD'));
     }
   }
 
@@ -340,6 +400,11 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                         destination.text = dropoff!.label;
                       }
                     });
+                    if (selectingPickup) {
+                      resolvePickup();
+                    } else {
+                      resolveDestination();
+                    }
                     refreshRoute();
                   },
                   initialCameraPosition: const CameraPosition(
@@ -355,7 +420,11 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                               child: TextField(
                                   controller: destination,
                                   onChanged: (_) {
-                                    setState(() => dropoff = null);
+                                    setState(() {
+                                      destinationLookup++;
+                                      resolvingDestination = false;
+                                      dropoff = null;
+                                    });
                                     refreshRoute();
                                   },
                                   onSubmitted: (_) => searchDestination(),
@@ -395,7 +464,10 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                           Expanded(
                                               child: Text(pickup == null
                                                   ? 'Pickup not selected'
-                                                  : 'Pickup: ${pickup!.latitude.toStringAsFixed(5)}, ${pickup!.longitude.toStringAsFixed(5)}')),
+                                                  : (resolvingPickup
+                                                      ? 'Finding pickup address...'
+                                                      : pickupLabel ??
+                                                          'Pickup: ${pickup!.latitude.toStringAsFixed(5)}, ${pickup!.longitude.toStringAsFixed(5)}'))),
                                           IconButton(
                                               onPressed:
                                                   locating ? null : locate,
@@ -412,6 +484,13 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                                       Icons.my_location,
                                                       color: burgundy))
                                         ]),
+                                        if (pickup != null &&
+                                            pickupLabel == null &&
+                                            !resolvingPickup)
+                                          TextButton(
+                                              onPressed: resolvePickup,
+                                              child: const Text(
+                                                  'Retry pickup address')),
                                         Wrap(children: [
                                           ChoiceChip(
                                               label: const Text(
@@ -430,6 +509,16 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                           Text('Destination: ${dropoff!.label}',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis),
+                                        if (dropoff != null &&
+                                            dropoff!.label ==
+                                                'Selected map location')
+                                          TextButton(
+                                              onPressed: resolvingDestination
+                                                  ? null
+                                                  : resolveDestination,
+                                              child: Text(resolvingDestination
+                                                  ? 'Finding destination address...'
+                                                  : 'Find destination address')),
                                         if (locationError != null)
                                           Text(locationError!,
                                               style: TextStyle(
