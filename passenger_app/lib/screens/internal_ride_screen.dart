@@ -1,3 +1,4 @@
+import '../widgets/kdt_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import '../core/constants.dart';
@@ -199,14 +200,14 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
           context: context,
           builder: (ctx) => SafeArea(
                   child: ListView(shrinkWrap: true, children: [
-                const ListTile(title: Text('Select your destination')),
+                const ListTile(title: LText('Select your destination')),
                 if (results.isEmpty)
                   const ListTile(
-                      title: Text('No addresses found. Try another search.')),
+                      title: LText('No addresses found. Try another search.')),
                 for (final result in results)
                   ListTile(
                       leading: const Icon(Icons.place),
-                      title: Text(result.label),
+                      title: LText(result.label),
                       onTap: () => Navigator.pop(ctx, result)),
               ])));
       if (!mounted || selected == null) return;
@@ -220,7 +221,8 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Address search or map unavailable. Please retry.')));
+            content:
+                LText('Address search or map unavailable. Please retry.')));
       }
     } finally {
       if (mounted) setState(() => searching = false);
@@ -278,12 +280,12 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
   Future<void> book() async {
     if (dropoff == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Search and select a destination first')));
+          content: LText('Search and select a destination first')));
       return;
     }
     if (pickup == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Select a pickup location first')));
+          const SnackBar(content: LText('Select a pickup location first')));
       return;
     }
     final quote = currentQuote;
@@ -293,16 +295,16 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
     final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-              title: const Text('Confirm demo ride'),
-              content: Text(
+              title: const LText('Confirm demo ride'),
+              content: LText(
                   '${end.label} • $price JOD (estimate, excludes waiting)'),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Cancel')),
+                    child: const LText('Cancel')),
                 FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Open demo trip meter'))
+                    child: const LText('Open demo trip meter'))
               ],
             ));
     if (!mounted || confirmed != true) return;
@@ -323,15 +325,16 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
         context,
         MaterialPageRoute(
             builder: (_) => Scaffold(
-                appBar: AppBar(title: const Text('Ride history')),
+                drawer: const KdtDrawer(),
+                appBar: AppBar(title: brandTitle(const LText('Ride history'))),
                 body: rides.isEmpty
-                    ? const Center(child: Text('No demo rides yet'))
+                    ? const Center(child: LText('No demo rides yet'))
                     : ListView(children: [
                         for (final ride in rides.reversed)
                           ListTile(
                               leading: const Icon(Icons.history),
-                              title: Text(ride),
-                              subtitle: const Text('Demo ride'))
+                              title: LText(ride),
+                              subtitle: const LText('Demo ride'))
                       ]))));
   }
 
@@ -340,32 +343,33 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
         appBar: AppBar(
             backgroundColor: burgundy,
             foregroundColor: Colors.white,
-            title: const Text('Internal Ride'),
+            title: brandTitle(const LText('Internal Ride')),
             actions: [
               IconButton(
                   onPressed: openHistory,
                   icon: const Icon(Icons.history),
-                  tooltip: 'Ride history')
+                  tooltip: tr(context, "Ride history"))
             ]),
         drawer: Drawer(
             child: SafeArea(
                 child: ListView(children: [
+          const LanguageItems(),
           UserAccountsDrawerHeader(
               decoration: const BoxDecoration(color: burgundy),
-              accountName: Text(widget.name),
-              accountEmail: Text(widget.phone),
+              accountName: LText(widget.name),
+              accountEmail: LText(widget.phone),
               currentAccountPicture:
                   const CircleAvatar(child: Icon(Icons.person))),
           ListTile(
               leading: const Icon(Icons.history),
-              title: const Text('Ride history'),
+              title: const LText('Ride history'),
               onTap: () {
                 Navigator.pop(context);
                 openHistory();
               }),
           ListTile(
               leading: const Icon(Icons.logout),
-              title: const Text('Sign out'),
+              title: const LText('Sign out'),
               onTap: () => Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const WelcomeScreen()),
                   (_) => false))
@@ -429,7 +433,8 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                   },
                                   onSubmitted: (_) => searchDestination(),
                                   decoration: InputDecoration(
-                                      hintText: 'Where are you going?',
+                                      hintText:
+                                          tr(context, "Where are you going?"),
                                       prefixIcon: const Icon(Icons.search),
                                       suffixIcon: IconButton(
                                           onPressed: searching
@@ -462,7 +467,7 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                       children: [
                                         Row(children: [
                                           Expanded(
-                                              child: Text(pickup == null
+                                              child: LText(pickup == null
                                                   ? 'Pickup not selected'
                                                   : (resolvingPickup
                                                       ? 'Finding pickup address...'
@@ -471,8 +476,8 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                           IconButton(
                                               onPressed:
                                                   locating ? null : locate,
-                                              tooltip:
-                                                  'Use my current location',
+                                              tooltip: tr(context,
+                                                  "Use my current location"),
                                               icon: locating
                                                   ? const SizedBox(
                                                       width: 20,
@@ -489,24 +494,25 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                             !resolvingPickup)
                                           TextButton(
                                               onPressed: resolvePickup,
-                                              child: const Text(
+                                              child: const LText(
                                                   'Retry pickup address')),
                                         Wrap(children: [
                                           ChoiceChip(
-                                              label: const Text(
+                                              label: const LText(
                                                   'Set pickup on map'),
                                               selected: selectingPickup,
                                               onSelected: (_) => setState(() =>
                                                   selectingPickup = true)),
                                           ChoiceChip(
-                                              label: const Text(
+                                              label: const LText(
                                                   'Set destination on map'),
                                               selected: !selectingPickup,
                                               onSelected: (_) => setState(() =>
                                                   selectingPickup = false))
                                         ]),
                                         if (dropoff != null)
-                                          Text('Destination: ${dropoff!.label}',
+                                          LText(
+                                              'Destination: ${dropoff!.label}',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis),
                                         if (dropoff != null &&
@@ -516,23 +522,23 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                               onPressed: resolvingDestination
                                                   ? null
                                                   : resolveDestination,
-                                              child: Text(resolvingDestination
+                                              child: LText(resolvingDestination
                                                   ? 'Finding destination address...'
                                                   : 'Find destination address')),
                                         if (locationError != null)
-                                          Text(locationError!,
+                                          LText(locationError!,
                                               style: TextStyle(
                                                   color: Theme.of(context)
                                                       .colorScheme
                                                       .error)),
                                         const SizedBox(height: 8),
                                         if (currentQuote != null)
-                                          Text(
+                                          LText(
                                               '${currentQuote!.km.toStringAsFixed(1)} km • ${currentQuote!.minutes.ceil()} min • ${currentQuote!.fare.toStringAsFixed(3)} JOD (estimate, excludes waiting)'),
                                         if (routeError != null)
                                           TextButton(
                                               onPressed: refreshRoute,
-                                              child: Text(routeError!)),
+                                              child: LText(routeError!)),
                                         const SizedBox(height: 12),
                                         FilledButton.icon(
                                             onPressed:
@@ -540,11 +546,11 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
                                                     ? null
                                                     : book,
                                             icon: const Icon(Icons.local_taxi),
-                                            label: Text(quoting
+                                            label: LText(quoting
                                                 ? 'Calculating route...'
                                                 : 'Choose a ride')),
                                         const SizedBox(height: 6),
-                                        const Text('Demo mode',
+                                        const LText('Demo mode',
                                             textAlign: TextAlign.center),
                                       ]))))))),
         ]),

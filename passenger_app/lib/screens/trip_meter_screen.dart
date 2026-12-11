@@ -1,3 +1,4 @@
+import '../widgets/kdt_logo.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../services/fare_service.dart';
@@ -46,21 +47,22 @@ class _TripMeterScreenState extends State<TripMeterScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Demo trip meter')),
+        drawer: const KdtDrawer(),
+        appBar: AppBar(title: brandTitle(const LText('Demo trip meter'))),
         body: ListView(padding: const EdgeInsets.all(20), children: [
-          Text(widget.destination,
+          LText(widget.destination,
               style: Theme.of(context).textTheme.titleLarge),
-          const Text(
+          const LText(
               'Simulation only: distance and waiting are controlled manually. No real charges.'),
           SwitchListTile(
-              title: const Text('Night waiting rate'),
+              title: const LText('Night waiting rate'),
               value: night,
               onChanged: started ? null : (v) => setState(() => night = v)),
-          Text('${fare.toStringAsFixed(3)} JOD',
+          LText('${fare.toStringAsFixed(3)} JOD',
               style: Theme.of(context).textTheme.headlineMedium),
-          Text('Elapsed trip: ${clock(journey)}'),
-          Text('Chargeable waiting: ${clock(waiting)}'),
-          Text(
+          LText('Elapsed trip: ${clock(journey)}'),
+          LText('Chargeable waiting: ${clock(waiting)}'),
+          LText(
               'Simulated distance: ${km.toStringAsFixed(2)} / ${widget.routeKm.toStringAsFixed(2)} km'),
           if (!started)
             FilledButton(
@@ -68,7 +70,7 @@ class _TripMeterScreenState extends State<TripMeterScreen> {
                       started = true;
                       journey.start();
                     }),
-                child: const Text('Start demo trip')),
+                child: const LText('Start demo trip')),
           if (started) ...[
             if (widget.routeKm > 0)
               Slider(
@@ -88,7 +90,7 @@ class _TripMeterScreenState extends State<TripMeterScreen> {
                         waiting.start();
                       }
                     }),
-                child: Text(waiting.isRunning
+                child: LText(waiting.isRunning
                     ? 'Stop waiting'
                     : 'Start chargeable waiting')),
             FilledButton(
@@ -97,7 +99,7 @@ class _TripMeterScreenState extends State<TripMeterScreen> {
                   journey.stop();
                   Navigator.pop(context, fare);
                 },
-                child: const Text('Complete demo trip')),
+                child: const LText('Complete demo trip')),
           ],
         ]),
       );

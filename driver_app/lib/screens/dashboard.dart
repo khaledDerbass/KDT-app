@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/trip.dart';
+import '../widgets/kdt_logo.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -20,7 +21,7 @@ class _DashboardState extends State<Dashboard> {
         context: context,
         builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => AlertDialog(
-                    title: const Text('Create trip'),
+                    title: const LText('Create trip'),
                     content: SingleChildScrollView(
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
@@ -29,16 +30,16 @@ class _DashboardState extends State<Dashboard> {
                           value: route,
                           items: routes
                               .map((r) => DropdownMenuItem(
-                                  value: r, child: Text(r.label)))
+                                  value: r, child: LText(r.label)))
                               .toList(),
                           onChanged: (r) {
                             if (r != null) update(() => route = r);
                           }),
-                      Text('Shared: ${money(route.seatFils)} / seat'),
-                      Text(
+                      LText('Shared: ${money(route.seatFils)} / seat'),
+                      LText(
                           'Private: ${route.privateFils == null ? "Not configured" : money(route.privateFils!)}'),
                       ListTile(
-                          title: Text(date(departure)),
+                          title: LText(date(departure)),
                           trailing: const Icon(Icons.calendar_month),
                           onTap: () async {
                             final now = DateTime.now();
@@ -61,12 +62,12 @@ class _DashboardState extends State<Dashboard> {
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Cancel')),
+                          child: const LText('Cancel')),
                       FilledButton(
                           onPressed: departure.isAfter(DateTime.now())
                               ? () => Navigator.pop(ctx, Trip(route, departure))
                               : null,
-                          child: const Text('Publish demo trip'))
+                          child: const LText('Publish demo trip'))
                     ])));
     if (result != null && mounted) setState(() => trips.add(result));
   }
@@ -79,17 +80,17 @@ class _DashboardState extends State<Dashboard> {
         context: context,
         builder: (ctx) => StatefulBuilder(
             builder: (ctx, update) => AlertDialog(
-                    title: const Text('Simulate passenger booking'),
+                    title: const LText('Simulate passenger booking'),
                     content: SingleChildScrollView(
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
                       TextField(
                           controller: name,
-                          decoration: const InputDecoration(
-                              labelText: 'Passenger name'),
+                          decoration: InputDecoration(
+                              labelText: tr(context, "Passenger name")),
                           onChanged: (_) => update(() {})),
                       SwitchListTile(
-                          title: const Text('Entire car'),
+                          title: const LText('Entire car'),
                           value: privateCar,
                           onChanged:
                               trip.booked == 0 && trip.route.privateFils != null
@@ -101,18 +102,18 @@ class _DashboardState extends State<Dashboard> {
                               trip.available,
                               (i) => DropdownMenuItem(
                                   value: i + 1,
-                                  child: Text('${i + 1} passenger(s)'))),
+                                  child: LText('${i + 1} passenger(s)'))),
                           onChanged: (v) {
                             if (v != null) update(() => seats = v);
                           }),
-                      Text(money(privateCar
+                      LText(money(privateCar
                           ? trip.route.privateFils!
                           : seats * trip.route.seatFils)),
                     ])),
                     actions: [
                       TextButton(
                           onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Cancel')),
+                          child: const LText('Cancel')),
                       FilledButton(
                           onPressed: name.text.trim().isEmpty
                               ? null
@@ -121,7 +122,7 @@ class _DashboardState extends State<Dashboard> {
                                       privateCar: privateCar));
                                   Navigator.pop(ctx);
                                 },
-                          child: const Text('Confirm demo booking'))
+                          child: const LText('Confirm demo booking'))
                     ])));
     name.dispose();
   }
@@ -131,8 +132,8 @@ class _DashboardState extends State<Dashboard> {
           padding: const EdgeInsets.all(16),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.route.label, style: Theme.of(context).textTheme.titleLarge),
-            Text('${date(t.departure)} • ${t.status.name}'),
+            LText(t.route.label, style: Theme.of(context).textTheme.titleLarge),
+            LText('${date(t.departure)} • ${t.status.name}'),
             const SizedBox(height: 12),
             Row(
                 children: List.generate(
@@ -151,18 +152,18 @@ class _DashboardState extends State<Dashboard> {
                                     color: i < t.booked || t.exclusive
                                         ? Colors.white
                                         : Colors.black54)))))),
-            Text(
+            LText(
                 '${t.booked}/4 passengers • ${t.available} bookable seats${t.exclusive ? " • Private car" : ""}'),
-            Text('Gross fare: ${money(t.revenue)}'),
+            LText('Gross fare: ${money(t.revenue)}'),
             for (final r in t.reservations)
               ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(r.name),
-                  subtitle: Text(
+                  title: LText(r.name),
+                  subtitle: LText(
                       '${r.seats} passenger(s)${r.privateCar ? " • Private" : ""}'),
                   trailing: t.status == TripStatus.open
                       ? IconButton(
-                          tooltip: 'Remove demo reservation',
+                          tooltip: tr(context, "Remove demo reservation"),
                           icon: const Icon(Icons.close),
                           onPressed: () => setState(() => t.remove(r)))
                       : null),
@@ -170,27 +171,27 @@ class _DashboardState extends State<Dashboard> {
               if (t.available > 0)
                 OutlinedButton(
                     onPressed: () => reserve(t),
-                    child: const Text('Demo booking')),
+                    child: const LText('Demo booking')),
               if (t.status == TripStatus.open)
                 OutlinedButton(
                     onPressed: () => setState(t.close),
-                    child: const Text('Close bookings')),
+                    child: const LText('Close bookings')),
               if ((t.status == TripStatus.open ||
                       t.status == TripStatus.closed) &&
                   t.booked > 0)
                 FilledButton(
                     onPressed: () => setState(t.start),
-                    child: const Text('Start trip')),
+                    child: const LText('Start trip')),
               if (t.status == TripStatus.driving)
                 FilledButton(
                     onPressed: () => setState(t.complete),
-                    child: const Text('Complete trip')),
+                    child: const LText('Complete trip')),
               if ((t.status == TripStatus.open ||
                       t.status == TripStatus.closed) &&
                   t.booked == 0)
                 TextButton(
                     onPressed: () => setState(t.cancel),
-                    child: const Text('Cancel trip')),
+                    child: const LText('Cancel trip')),
             ])
           ])));
   @override
@@ -204,46 +205,50 @@ class _DashboardState extends State<Dashboard> {
         .toList();
     final total = completed.fold(0, (int n, t) => n + t.revenue);
     return Scaffold(
-        appBar: AppBar(title: const Text('KDT Driver')),
+        drawer: const KdtDrawer(),
+        appBar: AppBar(
+            title: brandTitle(LText(['Home', 'History', 'Earnings'][tab])),
+            centerTitle: true,
+            actions: const []),
         body: Center(
             child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  const Text('DEMO MODE • Local data only'),
+                  const LText('DEMO MODE • Local data only'),
                   if (tab == 0) ...[
                     SwitchListTile(
-                        title: Text(online ? 'Online (demo)' : 'Offline'),
+                        title: LText(online ? 'Online (demo)' : 'Offline'),
                         subtitle:
-                            const Text('Availability is not broadcast yet'),
+                            const LText('Availability is not broadcast yet'),
                         value: online,
                         onChanged: (v) => setState(() => online = v)),
                     Card(
                         child: ListTile(
-                            title: const Text('Completed trip gross fares'),
-                            subtitle: Text('${completed.length} trips'),
-                            trailing: Text(money(total)))),
+                            title: const LText('Completed trip gross fares'),
+                            subtitle: LText('${completed.length} trips'),
+                            trailing: LText(money(total)))),
                     FilledButton.icon(
                         onPressed: online ? createTrip : null,
                         icon: const Icon(Icons.add),
-                        label: const Text('Create shared / private trip')),
+                        label: const LText('Create shared / private trip')),
                     const SizedBox(height: 16),
-                    Text('Active trips',
+                    LText('Active trips',
                         style: Theme.of(context).textTheme.titleLarge),
-                    if (active.isEmpty) const Text('No active trips'),
+                    if (active.isEmpty) const LText('No active trips'),
                     ...active.map(tripCard),
                     const Card(
                         child: ListTile(
                             leading: Icon(Icons.local_taxi),
-                            title: Text('Internal ride requests'),
-                            subtitle:
-                                Text('Requires passenger backend connection'))),
+                            title: LText('Internal ride requests'),
+                            subtitle: LText(
+                                'Requires passenger backend connection'))),
                     const Card(
                         child: ListTile(
                             leading: Icon(Icons.local_shipping),
-                            title: Text('Gift and parcel requests'),
-                            subtitle: Text('Coming later'))),
+                            title: LText('Gift and parcel requests'),
+                            subtitle: LText('Coming later'))),
                   ] else if (tab == 1) ...[
-                    Text('Trip history',
+                    LText('Trip history',
                         style: Theme.of(context).textTheme.titleLarge),
                     ...trips
                         .where((t) =>
@@ -253,26 +258,30 @@ class _DashboardState extends State<Dashboard> {
                     if (trips.every((t) =>
                         t.status != TripStatus.completed &&
                         t.status != TripStatus.cancelled))
-                      const Text('No past trips')
+                      const LText('No past trips')
                   ] else ...[
-                    Text('Gross completed fares: ${money(total)}',
+                    LText('Gross completed fares: ${money(total)}',
                         style: Theme.of(context).textTheme.headlineSmall),
-                    const Text(
+                    const LText(
                         'Demo totals before commission, expenses or payouts.'),
                     for (final t in completed)
                       ListTile(
-                          title: Text(t.route.label),
-                          trailing: Text(money(t.revenue)))
+                          title: LText(t.route.label),
+                          trailing: LText(money(t.revenue)))
                   ],
                 ]))),
         bottomNavigationBar: NavigationBar(
             selectedIndex: tab,
             onDestinationSelected: (v) => setState(() => tab = v),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            destinations: [
               NavigationDestination(
-                  icon: Icon(Icons.history), label: 'History'),
-              NavigationDestination(icon: Icon(Icons.wallet), label: 'Earnings')
+                  icon: const Icon(Icons.home), label: tr(context, "Home")),
+              NavigationDestination(
+                  icon: const Icon(Icons.history),
+                  label: tr(context, "History")),
+              NavigationDestination(
+                  icon: const Icon(Icons.wallet),
+                  label: tr(context, "Earnings"))
             ]));
   }
 }

@@ -1,3 +1,4 @@
+import '../widgets/kdt_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/shared_trip.dart';
@@ -18,12 +19,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void open(Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   void history() => open(Scaffold(
-      appBar: AppBar(title: const Text('Shared ride history')),
+      drawer: const KdtDrawer(),
+      appBar: AppBar(title: brandTitle(const LText('Shared ride history'))),
       body: service.history.isEmpty
-          ? const Center(child: Text('No demo bookings yet'))
+          ? const Center(child: LText('No demo bookings yet'))
           : ListView(children: [
               for (final item in service.history.reversed)
-                ListTile(leading: const Icon(Icons.history), title: Text(item))
+                ListTile(leading: const Icon(Icons.history), title: LText(item))
             ])));
   Widget tile(IconData icon, String title, String subtitle, VoidCallback tap) =>
       Card(
@@ -34,10 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: burgundy,
                   foregroundColor: Colors.white,
                   child: Icon(icon)),
-              title: Text(title,
+              title: LText(title,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 20)),
-              subtitle: Text(subtitle),
+              subtitle: LText(subtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: tap));
   @override
@@ -45,24 +47,25 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
           backgroundColor: burgundy,
           foregroundColor: Colors.white,
-          title: const Text('KDT'),
+          title: const KdtLogo(color: Colors.white),
           actions: [
             IconButton(onPressed: history, icon: const Icon(Icons.history))
           ]),
       drawer: Drawer(
           child: ListView(children: [
+        const LanguageItems(),
         UserAccountsDrawerHeader(
             decoration: const BoxDecoration(color: burgundy),
-            accountName: Text(widget.name),
-            accountEmail: Text(widget.phone)),
+            accountName: LText(widget.name),
+            accountEmail: LText(widget.phone)),
         ListTile(
-            title: const Text('Shared ride history'),
+            title: const LText('Shared ride history'),
             onTap: () {
               Navigator.pop(context);
               history();
             }),
         ListTile(
-            title: const Text('Sign out'),
+            title: const LText('Sign out'),
             onTap: () => Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const WelcomeScreen()),
                 (_) => false))
@@ -71,9 +74,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
               child: ListView(padding: const EdgeInsets.all(20), children: [
-                Text('Welcome, ${widget.name}',
+                LText('Welcome, ${widget.name}',
                     style: Theme.of(context).textTheme.headlineMedium),
-                const Text('Choose your transportation service'),
+                const LText('Choose your transportation service'),
                 const SizedBox(height: 20),
                 tile(
                     Icons.local_taxi,
@@ -98,14 +101,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         routes: universityRoutes,
                         service: service))),
                 const SizedBox(height: 20),
-                Text('Other services',
+                LText('Other services',
                     style: Theme.of(context).textTheme.titleLarge),
                 tile(Icons.card_giftcard, 'Gift delivery', 'Coming soon',
                     () => open(const DeliveryScreen(title: 'Gift delivery'))),
                 tile(Icons.inventory_2, 'Parcel delivery', 'Coming soon',
                     () => open(const DeliveryScreen(title: 'Parcel delivery'))),
                 const SizedBox(height: 12),
-                const Text('Demo mode • No real reservations or payments',
+                const LText('Demo mode • No real reservations or payments',
                     textAlign: TextAlign.center),
               ]))));
 }
@@ -115,10 +118,11 @@ class DeliveryScreen extends StatelessWidget {
   const DeliveryScreen({super.key, required this.title});
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text(title)),
+      drawer: const KdtDrawer(),
+      appBar: AppBar(title: brandTitle(LText(title))),
       body: const Center(
           child: Padding(
               padding: EdgeInsets.all(24),
-              child: Text(
+              child: LText(
                   'Coming soon. Delivery pricing and dispatch are not configured.'))));
 }

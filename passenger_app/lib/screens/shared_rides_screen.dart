@@ -1,3 +1,4 @@
+import '../widgets/kdt_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/shared_trip.dart';
@@ -78,17 +79,18 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
             (!privateOnly || t.canReservePrivate))
         .toList();
     return Scaffold(
+        drawer: const KdtDrawer(),
         appBar: AppBar(
-            title: Text(widget.title),
+            title: brandTitle(LText(widget.title)),
             backgroundColor: burgundy,
             foregroundColor: Colors.white),
         body: Center(
             child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 680),
                 child: ListView(padding: const EdgeInsets.all(20), children: [
-                  Text('Plan your journey',
+                  LText('Plan your journey',
                       style: Theme.of(context).textTheme.headlineSmall),
-                  const Text(
+                  const LText(
                       'Fixed fares per passenger. Only configured routes are shown.'),
                   const SizedBox(height: 16),
                   if (locating) const LinearProgressIndicator(),
@@ -97,11 +99,11 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                           leading: Icon(
                               university ? Icons.school : Icons.my_location,
                               color: burgundy),
-                          title: Text(from ??
+                          title: LText(from ??
                               (locating
                                   ? 'Detecting location...'
                                   : 'Location unavailable')),
-                          subtitle: Text(university
+                          subtitle: LText(university
                               ? 'Departure campus'
                               : 'Current governorate • automatic GPS'),
                           trailing: university
@@ -109,13 +111,13 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                               : IconButton(
                                   onPressed: locating ? null : detectOrigin,
                                   icon: const Icon(Icons.refresh)))),
-                  if (locationError != null) Text(locationError!),
+                  if (locationError != null) LText(locationError!),
                   const SizedBox(height: 16),
                   if (from != null && destinations.isEmpty)
-                    const Text(
+                    const LText(
                         'No configured routes from your governorate yet.'),
                   if (destinations.isNotEmpty)
-                    Text('Where would you like to go?',
+                    LText('Where would you like to go?',
                         style: Theme.of(context).textTheme.titleLarge),
                   for (final route
                       in widget.routes.where((r) => r.from == from))
@@ -124,8 +126,8 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                             selected: destination == route.to,
                             leading:
                                 const Icon(Icons.location_on, color: burgundy),
-                            title: Text(route.to),
-                            subtitle: Text(
+                            title: LText(route.to),
+                            subtitle: LText(
                                 'From $from • ${money(route.seatFils)} per seat'),
                             trailing: Icon(
                                 destination == route.to
@@ -138,16 +140,17 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                     Card(
                         child: ListTile(
                             leading: const Icon(Icons.route, color: burgundy),
-                            title: Text(selected.label),
-                            subtitle: Text(
+                            title: LText(selected.label),
+                            subtitle: LText(
                                 '${money(selected.seatFils)} per seat • ${selected.privateFils == null ? "Private: price pending confirmation" : "Private: ${money(selected.privateFils!)}"}'))),
                   SwitchListTile(
-                      title: const Text('Available trips only'),
+                      title: const LText('Available trips only'),
                       value: availableOnly,
                       onChanged: (v) => setState(() => availableOnly = v)),
                   SwitchListTile(
-                      title: const Text('KDT Private — entire car'),
-                      subtitle: const Text(
+                      title: LText(
+                          '${KdtBrandLanguage.of(context).value == 'ar' ? 'كدت' : 'KDT'} Private — entire car'),
+                      subtitle: const LText(
                           'Shared seats are unavailable in private mode'),
                       value: privateOnly,
                       onChanged: privateOnly
@@ -156,17 +159,18 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                   if (privateOnly)
                     TextButton(
                         onPressed: () => setState(() => privateOnly = false),
-                        child: const Text(
+                        child: const LText(
                             'Cancel private selection and start again')),
-                  const Text('Example drivers and departure times — demo only'),
+                  const LText(
+                      'Example drivers and departure times — demo only'),
                   if (selected == null)
                     const Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text('Choose a destination to see trips.')),
+                        child: LText('Choose a destination to see trips.')),
                   if (selected != null && trips.isEmpty)
                     const Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text(
+                        child: LText(
                             'No matching trips. Try changing your filters.')),
                   for (final trip in trips)
                     Card(
@@ -175,12 +179,12 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text('${trip.driver} • ${trip.departure}',
+                                  LText('${trip.driver} • ${trip.departure}',
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleLarge),
-                                  Text('${money(trip.route.seatFils)} / seat'),
-                                  Text(trip.closed
+                                  LText('${money(trip.route.seatFils)} / seat'),
+                                  LText(trip.closed
                                       ? 'Departed'
                                       : trip.exclusive
                                           ? 'Private reservation'
@@ -219,7 +223,7 @@ class _SharedRidesScreenState extends State<SharedRidesScreen> {
                                               if (mounted) setState(() {});
                                             },
                                       child:
-                                          const Text('View booking options')),
+                                          const LText('View booking options')),
                                 ]))),
                 ]))));
   }
@@ -256,12 +260,13 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
     final int? total =
         private ? trip.route.privateFils : trip.route.seatFils * seats;
     return Scaffold(
-        appBar: AppBar(title: Text(trip.route.label)),
+        drawer: const KdtDrawer(),
+        appBar: AppBar(title: brandTitle(LText(trip.route.label))),
         body: Center(
             child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
                 child: ListView(padding: const EdgeInsets.all(20), children: [
-                  Text(
+                  LText(
                       '${trip.booked}/4 reserved • ${trip.available} available',
                       style: Theme.of(context).textTheme.titleLarge),
                   Card(
@@ -272,8 +277,9 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                                   ? Icons.circle_outlined
                                   : Icons.check_circle,
                               color: burgundy),
-                          title: const Text('KDT Shared'),
-                          subtitle: Text(
+                          title: LText(
+                              '${KdtBrandLanguage.of(context).value == 'ar' ? 'كدت' : 'KDT'} Shared'),
+                          subtitle: LText(
                               '${money(trip.route.seatFils)} per passenger'),
                           onTap: private || trip.available == 0
                               ? null
@@ -286,8 +292,9 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                                   ? Icons.check_circle
                                   : Icons.circle_outlined,
                               color: burgundy),
-                          title: const Text('KDT Private'),
-                          subtitle: Text(!canPrivate
+                          title: LText(
+                              '${KdtBrandLanguage.of(context).value == 'ar' ? 'كدت' : 'KDT'} Private'),
+                          subtitle: LText(!canPrivate
                               ? 'Unavailable — car not fully available'
                               : trip.route.privateFils == null
                                   ? 'Entire car • Price pending confirmation'
@@ -301,11 +308,11 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                   if (!private && trip.available > 0)
                     DropdownButtonFormField<int>(
                         initialValue: seats,
-                        decoration:
-                            const InputDecoration(labelText: 'Seats needed'),
+                        decoration: InputDecoration(
+                            labelText: tr(context, "Seats needed")),
                         items: [
                           for (int i = 1; i <= trip.available; i++)
-                            DropdownMenuItem(value: i, child: Text('$i'))
+                            DropdownMenuItem(value: i, child: LText('$i'))
                         ],
                         onChanged: (v) => setState(() => seats = v ?? 1)),
                   const SizedBox(height: 16),
@@ -318,19 +325,19 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                                   : private || i < trip.booked + seats
                                       ? Colors.blue
                                       : Colors.green),
-                          label: Text(i < trip.booked
+                          label: LText(i < trip.booked
                               ? 'Reserved'
                               : private || i < trip.booked + seats
                                   ? 'Selected'
                                   : 'Available'))
                   ]),
                   const SizedBox(height: 16),
-                  Text(
+                  LText(
                       total == null
                           ? 'Total: Price pending confirmation'
                           : 'Total: ${money(total)}',
                       style: Theme.of(context).textTheme.headlineSmall),
-                  Text(private
+                  LText(private
                       ? 'Entire vehicle reserved exclusively for you.'
                       : 'Shared fares do not increase if the driver departs with empty seats.'),
                   const SizedBox(height: 16),
@@ -345,13 +352,13 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                        content: Text('Booking unavailable')));
+                                        content: LText('Booking unavailable')));
                               }
                             },
-                      child: Text(private
+                      child: LText(private
                           ? 'Reserve entire car (demo)'
                           : 'Reserve seats (demo)')),
-                  const Text(
+                  const LText(
                       'Demo only — bookings reset when you reload or sign out.'),
                 ]))));
   }

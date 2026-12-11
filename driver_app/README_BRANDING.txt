@@ -1,0 +1,2 @@
+Driver branding update based on Driver V1.0.
+Copy lib, assets and flutter_launcher_icons.yaml into driver_app. Merge assets/branding/ into the top-level flutter assets in your existing pubspec.yaml. Run flutter pub add --dev flutter_launcher_icons, flutter pub get, dart run flutter_launcher_icons, flutter analyze. Language selector changes branding only; not full translation or persistence. Existing demo logic unchanged. Flutter compilation not tested.

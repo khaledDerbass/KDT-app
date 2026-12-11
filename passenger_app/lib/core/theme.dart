@@ -3,6 +3,8 @@ import 'constants.dart';
 
 ThemeData buildKdtTheme() => ThemeData(
     useMaterial3: true,
+    appBarTheme: const AppBarTheme(
+        backgroundColor: burgundy, foregroundColor: Colors.white),
     scaffoldBackgroundColor: const Color(0xFFF5F5F5),
     colorScheme: ColorScheme.fromSeed(seedColor: burgundy, primary: burgundy),
     filledButtonTheme: FilledButtonThemeData(
