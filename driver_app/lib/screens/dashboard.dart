@@ -3,7 +3,15 @@ import '../models/trip.dart';
 import '../widgets/kdt_logo.dart';
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  final Future<void> Function()? onLogout;
+  final String accountName;
+
+  const Dashboard({
+    super.key,
+    this.onLogout,
+    this.accountName = '',
+  });
+
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -207,9 +215,17 @@ class _DashboardState extends State<Dashboard> {
     return Scaffold(
         drawer: const KdtDrawer(),
         appBar: AppBar(
-            title: brandTitle(LText(['Home', 'History', 'Earnings'][tab])),
-            centerTitle: true,
-            actions: const []),
+          title: brandTitle(LText(['Home', 'History', 'Earnings'][tab])),
+          centerTitle: true,
+          actions: [
+            if (widget.onLogout != null)
+              IconButton(
+                tooltip: 'Sign out',
+                onPressed: () => widget.onLogout!(),
+                icon: const Icon(Icons.logout),
+              ),
+          ],
+        ),
         body: Center(
             child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),

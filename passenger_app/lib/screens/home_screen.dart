@@ -5,11 +5,15 @@ import '../models/shared_trip.dart';
 import '../services/demo_booking_service.dart';
 import 'internal_ride_screen.dart';
 import 'shared_rides_screen.dart';
-import 'welcome_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String name, phone;
-  const HomeScreen({super.key, required this.name, required this.phone});
+  final Future<void> Function() onLogout;
+  const HomeScreen(
+      {super.key,
+      required this.name,
+      required this.phone,
+      required this.onLogout});
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -66,9 +70,10 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
         ListTile(
             title: const LText('Sign out'),
-            onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-                (_) => false))
+            onTap: () {
+              Navigator.pop(context);
+              widget.onLogout();
+            })
       ])),
       body: Center(
           child: ConstrainedBox(
@@ -83,7 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Internal Ride',
                     'مشاوير داخل المحافظة • Local private rides',
                     () => open(InternalRideScreen(
-                        name: widget.name, phone: widget.phone))),
+                        name: widget.name,
+                        phone: widget.phone,
+                        onLogout: widget.onLogout))),
                 tile(
                     Icons.groups,
                     'Governorates',

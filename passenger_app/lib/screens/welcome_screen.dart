@@ -1,9 +1,11 @@
+import '../services/auth_service.dart';
 import '../widgets/kdt_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final ValueChanged<Account> onLogin;
+  const WelcomeScreen({super.key, required this.onLogin});
   @override
   Widget build(BuildContext context) => Scaffold(
       drawer: const KdtDrawer(),
@@ -34,7 +36,11 @@ class WelcomeScreen extends StatelessWidget {
                                 onPressed: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (_) => const LoginScreen())),
+                                        builder: (_) =>
+                                            LoginScreen(onLogin: (account) {
+                                              Navigator.of(context).pop();
+                                              onLogin(account);
+                                            }))),
                                 child: const LText('Get started')),
                           ]))))));
 }

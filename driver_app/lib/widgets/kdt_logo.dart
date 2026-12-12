@@ -141,6 +141,21 @@ class LText extends StatelessWidget {
 }
 
 const _ar = <String, String>{
+  "Email address": "البريد الإلكتروني",
+  "Enter a valid email": "أدخل بريداً إلكترونياً صالحاً",
+  "Password": "كلمة المرور",
+  "Enter a valid password (12 characters for registration)":
+      "أدخل كلمة مرور صالحة (12 حرفاً للتسجيل)",
+  "Register": "تسجيل",
+  "Sign in": "تسجيل الدخول",
+  "Invalid credentials or expired session": "بيانات غير صحيحة أو انتهت الجلسة",
+  "Access denied": "الوصول مرفوض",
+  "Account already exists": "الحساب موجود بالفعل",
+  "Check your account details": "تحقق من بيانات الحساب",
+  "Server request failed": "فشل طلب الخادم",
+  "Wrong account type": "نوع الحساب غير صحيح",
+  "Connection or session storage failed": "فشل الاتصال أو تخزين الجلسة",
+  "Retry": "إعادة المحاولة",
   "Back": "رجوع",
   "Could not get location. Check permissions and retry.":
       "تعذر تحديد الموقع. تحقق من الأذونات وأعد المحاولة.",
@@ -327,6 +342,23 @@ const _ar = <String, String>{
   "cancelled": "ملغاة",
 };
 const _de = <String, String>{
+  "Email address": "E-Mail-Adresse",
+  "Enter a valid email": "Gültige E-Mail eingeben",
+  "Password": "Passwort",
+  "Enter a valid password (12 characters for registration)":
+      "Gültiges Passwort eingeben (12 Zeichen bei Registrierung)",
+  "Register": "Registrieren",
+  "Sign in": "Anmelden",
+  "Invalid credentials or expired session":
+      "Ungültige Daten oder Sitzung abgelaufen",
+  "Access denied": "Zugriff verweigert",
+  "Account already exists": "Konto existiert bereits",
+  "Check your account details": "Kontodaten prüfen",
+  "Server request failed": "Serveranfrage fehlgeschlagen",
+  "Wrong account type": "Falscher Kontotyp",
+  "Connection or session storage failed":
+      "Verbindung oder Sitzungsspeicher fehlgeschlagen",
+  "Retry": "Erneut versuchen",
   "Back": "Zurück",
   "Could not get location. Check permissions and retry.":
       "Standort nicht verfügbar. Berechtigungen prüfen und erneut versuchen.",

@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import '../core/constants.dart';
 import '../services/location_service.dart';
-import 'welcome_screen.dart';
 import 'trip_meter_screen.dart';
 import '../services/address_service.dart';
 import '../services/routing_service.dart';
 
 class InternalRideScreen extends StatefulWidget {
   final String name, phone;
+  final Future<void> Function() onLogout;
   const InternalRideScreen(
-      {super.key, required this.name, required this.phone});
+      {super.key,
+      required this.name,
+      required this.phone,
+      required this.onLogout});
   @override
   State<InternalRideScreen> createState() => _InternalRideScreenState();
 }
@@ -370,9 +373,13 @@ class _InternalRideScreenState extends State<InternalRideScreen> {
           ListTile(
               leading: const Icon(Icons.logout),
               title: const LText('Sign out'),
-              onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-                  (_) => false))
+              onTap: () {
+                final logout = widget.onLogout;
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.popUntil((route) => route.isFirst);
+                logout();
+              })
         ]))),
         body: Column(children: [
           Expanded(

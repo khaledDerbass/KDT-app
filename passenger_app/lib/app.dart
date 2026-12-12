@@ -1,14 +1,129 @@
-import 'package:flutter_localizations/flutter_localizations.dart' as loc;
-import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'core/theme.dart';
 import 'screens/welcome_screen.dart';
 import 'widgets/kdt_logo.dart';
+import 'screens/home_screen.dart';
+import 'services/auth_service.dart';
 
 class JordanRideApp extends StatefulWidget {
   const JordanRideApp({super.key});
   @override
   State<JordanRideApp> createState() => _JordanRideAppState();
+}
+
+class SessionGate extends StatefulWidget {
+  const SessionGate({super.key});
+
+  @override
+  State<SessionGate> createState() => _SessionGateState();
+}
+
+class _SessionGateState extends State<SessionGate> {
+  Account? account;
+  bool loading = true;
+  bool failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    restore();
+  }
+
+  Future<void> restore() async {
+    setState(() {
+      loading = true;
+      failed = false;
+    });
+
+    try {
+      final result = await AuthService.restore();
+
+      if (mounted) {
+        setState(() => account = result);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => failed = true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => loading = false);
+      }
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await AuthService.logout();
+
+      if (mounted) {
+        setState(() => account = null);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: LText(
+              'Connection or session storage failed',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (failed) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const LText('Connection or session storage failed'),
+              FilledButton(
+                onPressed: restore,
+                child: const LText('Retry'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await logout();
+                  if (mounted && AuthService.token == null) {
+                    restore();
+                  }
+                },
+                child: const LText('Sign out'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final current = account;
+
+    if (current == null) {
+      return WelcomeScreen(
+        onLogin: (value) {
+          setState(() => account = value);
+        },
+      );
+    }
+
+    return HomeScreen(
+      name: current.name,
+      phone: current.email,
+      onLogout: logout,
+    );
+  }
 }
 
 class _JordanRideAppState extends State<JordanRideApp> {
@@ -33,9 +148,8 @@ class _JordanRideAppState extends State<JordanRideApp> {
                   Locale('ar'),
                   Locale('de')
                 ],
-                localizationsDelegates:
-                    loc.GlobalMaterialLocalizations.delegates,
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
                 theme: buildKdtTheme(),
-                home: const WelcomeScreen(),
+                home: const SessionGate(),
               )));
 }
