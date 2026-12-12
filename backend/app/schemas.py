@@ -38,3 +38,7 @@ class TripOut(BaseModel):
     currency: str
     status: str
     model_config = ConfigDict(from_attributes=True)
+
+    
+class GoogleLogin(BaseModel):
+    id_token: str = Field(min_length=1)
