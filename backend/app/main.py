@@ -3,17 +3,22 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.database import initialize_database
-from app.api.routes import router
+from app.api.auth import router
+from app.models import entities
+from sqlalchemy import text
+from app.database import engine
+from redis import Redis
+from fastapi import HTTPException
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     initialize_database()
     yield
 
-app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="1.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Restrict to your real app/admin origins in production.
+    allow_origins=["http://127.0.0.1:8081", "http://127.0.0.1:8082", "http://localhost:4200"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -22,4 +27,10 @@ app.include_router(router, prefix="/api/v1")
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "jordan-ride-api"}
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        Redis.from_url(settings.redis_url, socket_connect_timeout=2, socket_timeout=2).ping()
+    except Exception:
+        raise HTTPException(503, "Database or Redis unavailable")
+    return {"status": "ok", "postgres": "ok", "redis": "ok"}

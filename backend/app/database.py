@@ -19,4 +19,4 @@ def initialize_database():
     # PostGIS must be installed in the PostgreSQL server.
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
-    Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=engine, tables=[t for t in Base.metadata.sorted_tables if t.name != "accounts"])
